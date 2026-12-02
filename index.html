@@ -1,2 +1,40 @@
 <!-- The packet structure -->
- 
+
+<!DOCTYPE html> 
+<html lang="en">
+    <head>
+        <meta charset="UTF=8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Simple Tetris</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+        <div class="game">
+            <h1>Simple Tetris</h1>
+            <p class="score">Score: <span id="score">0</span></p>
+            <canvas id="board" width="300" height="600"></canvas>
+            <button id="start-button">Start</button>
+        </div>
+
+        <script src="game.js"></script>
+    </body>
+</html>
+
+<!--
+För min egna skull:
+<head> Innehåller information kring sidan
+    <title> Texten som visas i browsern
+    <link> Länkar till css filen
+
+<body> Här finns allt som "spelaren" ser
+    <div> Är ett block ("box") som grupperar element så att vi kan kategorisera dem tillsammans
+        class: Placerar de olika blocken i klasser med delade egenskaper
+    <span> Summerar siffror
+        id: likt klasser så sparar vi siffrorna så att javascript kan hitta den senare
+    <canvas> Blank skrivyta. Scriptet ritar ut rutan till den bestämda storleken, i detta fall blir 
+        det ett tetris bräde på 300x600 vilket get 10 kolumner och 20 rader.
+    <script> Laddar inte javascript, sitter längst ner då webläsaren måste ha skapat allt innan 
+        scriptet letar efter det
+
+-->
