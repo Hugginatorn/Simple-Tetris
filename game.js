@@ -30,7 +30,7 @@ const board = createBoard();
 board[19][0] = 1; // "row 19, column 0"
 board[19][1] = 1; // board[row][col]
 board[19][2] = 1;
-board[18][1] = 2;
+board[18][1] = 1;
 
 // -------- Drawing --------
 // Canvas begins in (0, 0) Top left corner)) x grows to the right and y down, thats why row 19 is at the bottom
@@ -41,12 +41,12 @@ function drawBlock(col, row, color){
     ctx.fillStyle = color; // gives color
     ctx.fillRect(x, y, block_size, block_size); // draws a filled rectangle in current color
 
-    ctx.strokeStyle = "black"; // draws a outline, gives it a black border
-    ctx.fillRect(x, y, block_size, block_size);
+    ctx.strokeStyle = "black"; // sets the color ... 
+    ctx.strokeRect(x, y, block_size, block_size); // ... draws a outline to make an boarder
 }
 
 function drawBoard(){ // First whipe the canvas. We need to whipe to make the blokc appers like they are moving
-    ctx.clearRect(0, 0, canvas.clientWidth, canvas.height); // Whipes the canvas
+    ctx.clearRect(0, 0, canvas.Width, canvas.height); // Whipes the canvas
     for (let row = 0; row < ROWS; row++){ // Nested loop to visit every cell. If cell != 0, draw ablock in the matching color
         for (let col = 0; col < COLS; col++){
             const value = board[row][col];
@@ -56,6 +56,8 @@ function drawBoard(){ // First whipe the canvas. We need to whipe to make the bl
         }
     }
 }
+
+drawBoard();
 //console.log("game.js is connected!");
 /* -------- The board in the memory ---------
 
