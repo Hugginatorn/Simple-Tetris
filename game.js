@@ -1,6 +1,6 @@
 // Game logic
 
-console.log("new game.js is running");
+//console.log("new game.js is running");
 
 // -------- Setup --------
 const canvas = document.getElementById("board"); // finds canvas in HTML by id
@@ -24,13 +24,32 @@ function createBoard(){
     return board;
 }
 
-const board = createBoard();
+let board = createBoard();
 
-// Temporary test blocks for my sake
+/*// Temporary test blocks for my sake
 board[19][0] = 1; // "row 19, column 0"
 board[19][1] = 1; // board[row][col]
 board[19][2] = 1;
-board[18][1] = 1;
+board[18][1] = 1;*/
+
+// -------- Block --------
+// 1 = a block is here, 0 = empty.
+const T_BLOCK = [ 
+    [0, 1, 0],
+    [1, 1, 1]
+];
+
+let piece = null; // The piece that is falling
+let gameInterval= null; // The timer so it can be stopped later
+
+function createPiece(){
+    return{
+        shape: T_BLOCK,
+        color: 2, // = orange
+        x: Math.floor((COLS - T_BLOCK[0].length) / 2), // column of hte shapes left edge
+        y:0 // rowd of the shapes top edge
+    };
+}
 
 // -------- Drawing --------
 // Canvas begins in (0, 0) Top left corner)) x grows to the right and y down, thats why row 19 is at the bottom
@@ -57,6 +76,90 @@ function drawBoard(){ // First whipe the canvas. We need to whipe to make the bl
     }
 }
 
+function drawPiece(){
+    for (let row = 0; row < piece.shape.length; row++){
+        for (let col = 0; col < piece,shape[row].length; col++){
+            if (piece.shape[row][col] != 0){
+                drawBlock(piece.x + col, piece.y + row, COLORS[piece.color]);
+            }
+        }
+    }
+}
+
+function draw(){
+    drawBoard(); // clears and draws the blocks that have landed
+    drawPiece(); // draws the falling piece on top of another block
+}
+
+// -------- Collision --------
+function hasCollision(newX, newY){ // Will the piece hit if is was in column newX, row newY
+    for (let row = 0; row < piece.shape.length; row++){
+        for (let col = 0; col < piece.shape[row].length; col++){
+            if (piece.shape[row][col] !== 0){
+                const boardX = newX + col;
+                const boardY = newY + row;
+                
+                // Check if inside board, left/right wall or floor
+                if (boardX < 0 || boardX >= COLS || boardY >= ROWS){
+                    return true;
+                }
+                // Check to see if there allreay is a block
+                if (board[boardY][boardX] !== 0){
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Copy the blocks from the piece onto the board so that it stays there
+function lockPiece(){
+    for (let row = 0; row < piece.shape.length; row++){
+        for (let col = 0; col < piece.shape[row].length; col++){
+            if (piece.shape[row][col] !== 0){
+                board[piece.y + row][piece.x + col] = piece.col;
+            }
+        }
+    }
+}
+
+// -------- Game loop --------
+function update(){
+    if (!hasCollision(piece.x, piece.y + 1)){
+        piece.y++; // free up space bellow 
+    } else{
+        lockPiece(); // is blocked, make it part of the board
+        piece = createPiece(); // send in a new piece from the top
+    }
+    draw();
+
+    if (hasCollision(piece.x, piece.y)){
+        endGame();
+    }
+}
+
+function endGame(){
+    clearInterval(gameInterval); // stop the timer
+    gameInterval = null;
+
+    ctx.fillStyle = "white";
+    ctx.font = "32px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("Game over", canvas.width / 2, canvas.height / 2);
+}
+
+function startGame(){
+    if (gameInterval !== null){
+        clearInterval(gameInterval); // dont run multiple timers
+    }
+    board = createBoard();
+    piece = createPiece();
+    draw();
+    gameInterval = setInterval(update, 500); // call every 0,5 sec
+}
+
+document.getElementById("start-button").addEventListener("click", startGame);
 drawBoard();
 //console.log("game.js is connected!");
 /* -------- The board in the memory ---------
