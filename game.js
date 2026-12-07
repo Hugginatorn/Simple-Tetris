@@ -39,15 +39,20 @@ const T_BLOCK = [
     [1, 1, 1]
 ];
 
+const SQUARE = [
+    [1, 1],
+    [1, 1]
+];
+
 let piece = null; // The piece that is falling
 let gameInterval= null; // The timer so it can be stopped later
 
 function createPiece(){
-    return{
+    return {
         shape: T_BLOCK,
-        color: 2, // = orange
+        color: 1, // = orange
         x: Math.floor((COLS - T_BLOCK[0].length) / 2), // column of hte shapes left edge
-        y:0 // rowd of the shapes top edge
+        y: 0 // rowd of the shapes top edge
     };
 }
 
@@ -65,7 +70,7 @@ function drawBlock(col, row, color){
 }
 
 function drawBoard(){ // First whipe the canvas. We need to whipe to make the blokc appers like they are moving
-    ctx.clearRect(0, 0, canvas.Width, canvas.height); // Whipes the canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height); // Whipes the canvas
     for (let row = 0; row < ROWS; row++){ // Nested loop to visit every cell. If cell != 0, draw ablock in the matching color
         for (let col = 0; col < COLS; col++){
             const value = board[row][col];
@@ -78,7 +83,7 @@ function drawBoard(){ // First whipe the canvas. We need to whipe to make the bl
 
 function drawPiece(){
     for (let row = 0; row < piece.shape.length; row++){
-        for (let col = 0; col < piece,shape[row].length; col++){
+        for (let col = 0; col < piece.shape[row].length; col++){
             if (piece.shape[row][col] != 0){
                 drawBlock(piece.x + col, piece.y + row, COLORS[piece.color]);
             }
@@ -118,7 +123,7 @@ function lockPiece(){
     for (let row = 0; row < piece.shape.length; row++){
         for (let col = 0; col < piece.shape[row].length; col++){
             if (piece.shape[row][col] !== 0){
-                board[piece.y + row][piece.x + col] = piece.col;
+                board[piece.y + row][piece.x + col] = piece.color;
             }
         }
     }
@@ -156,7 +161,7 @@ function startGame(){
     board = createBoard();
     piece = createPiece();
     draw();
-    gameInterval = setInterval(update, 500); // call every 0,5 sec
+    gameInterval = setInterval(update, 200); // call every 0,5 sec
 }
 
 document.getElementById("start-button").addEventListener("click", startGame);
