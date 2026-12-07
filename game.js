@@ -144,6 +144,33 @@ function update(){
     }
 }
 
+// -------- Controls --------
+function movePiece(dx){
+    if (!hasCollision(piece.x + dx, piece.y)){
+        piece.x += dx;
+        draw();
+    }
+}
+
+document.addEventListener("keydown", function(event){
+    if (gameInterval === null){
+        return; // no game running, ignore the keys
+    }
+
+    if (event.key === "ArrowLeft"){
+        movePiece(-1);
+    } else if (event.key === "ArrowRight"){
+        movePiece(1);
+    } else if (event.key === "ArrowDown"){
+        update(); // same as one tick. Move down or lock if blocked
+    } else {
+        return; // any other key, do nothing
+    }
+
+    event.preventDefault(); // stops the arrow keys from scrolling the page
+});
+
+
 function endGame(){
     clearInterval(gameInterval); // stop the timer
     gameInterval = null;
@@ -161,11 +188,16 @@ function startGame(){
     board = createBoard();
     piece = createPiece();
     draw();
-    gameInterval = setInterval(update, 200); // call every 0,5 sec
+    gameInterval = setInterval(update, 500); // call every 0,5 sec
 }
 
-document.getElementById("start-button").addEventListener("click", startGame);
+const startButton = document.getElementById("start-button");
+startButton.addEventListener("click", function(){
+    startGame();
+    startButton.blur(); // take keyboard focus of start button
+});
 drawBoard();
+
 //console.log("game.js is connected!");
 /* -------- The board in the memory ---------
 
