@@ -47,15 +47,16 @@ const SQUARE = [
 const L_BLOCK = [
     [1, 0, 0],
     [1, 1, 1]
-]
+];
 
 let piece = null; // The piece that is falling
-let gameInterval= null; // The timer so it can be stopped later
+let gameInterval = null; // The timer so it can be stopped later
 
 function createPiece(){
+    const shape = L_BLOCK;
     return {
-        shape: L_BLOCK,
-        color: 1, // = orange
+        shape: shape,
+        color: 2, // = orange
         x: Math.floor((COLS - T_BLOCK[0].length) / 2), // column of hte shapes left edge
         y: 0 // rowd of the shapes top edge
     };
@@ -89,7 +90,7 @@ function drawBoard(){ // First whipe the canvas. We need to whipe to make the bl
 function drawPiece(){
     for (let row = 0; row < piece.shape.length; row++){
         for (let col = 0; col < piece.shape[row].length; col++){
-            if (piece.shape[row][col] != 0){
+            if (piece.shape[row][col] !== 0){
                 drawBlock(piece.x + col, piece.y + row, COLORS[piece.color]);
             }
         }
@@ -102,19 +103,23 @@ function draw(){
 }
 
 // -------- Collision --------
-function hasCollision(newX, newY){ // Will the piece hit if is was in column newX, row newY
-    for (let row = 0; row < piece.shape.length; row++){
-        for (let col = 0; col < piece.shape[row].length; col++){
-            if (piece.shape[row][col] !== 0){
+// will the shape hit something if it was in column newX, row newY?
+// if no shape is given, we test the piece's current shape
+function hasCollision(newX, newY, shape = piece.shape){
+    for (let row = 0; row < shape.length; row++){
+        for (let col = 0; col < shape[row].length; col++){
+            if (shape[row][col] !== 0){
                 const boardX = newX + col;
                 const boardY = newY + row;
-                
-                // Check if inside board, left/right wall or floor
-                if (boardX < 0 || boardX >= COLS || boardY >= ROWS || (board[boardY][boardX] !== 0)) {
+
+                // check if outside the board: left wall, right wall or floor
+                if (boardX < 0 || boardX >= COLS || boardY >= ROWS){
                     return true;
-                
                 }
-                // Check to see if there allreay is a block
+                // check to see if there already is a block in that cell
+                if (board[boardY][boardX] !== 0){
+                    return true;
+                }
             }
         }
     }
@@ -175,7 +180,7 @@ function rotate(shape){ // returns a new shape that is the old one roteted 90 de
     [1, 1, 1]   -->  [1, 1]
                      [1, 0] */
 
-function rotetePiece(){
+function rotatePiece(){
     const rotated = rotate(piece.shape);
 
     const offsets = [0, -1, 1, -2, 2]; // Try to rotate, then nudge if needed
@@ -200,7 +205,7 @@ document.addEventListener("keydown", function(event){
     } else if (event.key === "ArrowRight"){
         movePiece(1);
     } else if (event.key === "ArrowUp"){
-        rotetePiece();
+        rotatePiece();
     } else if (event.key === "ArrowDown"){
         update(); // same as one tick. Move down or lock if blocked
     } else {
