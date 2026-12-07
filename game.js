@@ -44,12 +44,17 @@ const SQUARE = [
     [1, 1]
 ];
 
+const L_BLOCK = [
+    [1, 0, 0],
+    [1, 1, 1]
+]
+
 let piece = null; // The piece that is falling
 let gameInterval= null; // The timer so it can be stopped later
 
 function createPiece(){
     return {
-        shape: T_BLOCK,
+        shape: L_BLOCK,
         color: 1, // = orange
         x: Math.floor((COLS - T_BLOCK[0].length) / 2), // column of hte shapes left edge
         y: 0 // rowd of the shapes top edge
