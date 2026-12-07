@@ -105,13 +105,11 @@ function hasCollision(newX, newY){ // Will the piece hit if is was in column new
                 const boardY = newY + row;
                 
                 // Check if inside board, left/right wall or floor
-                if (boardX < 0 || boardX >= COLS || boardY >= ROWS){
+                if (boardX < 0 || boardX >= COLS || boardY >= ROWS || (board[boardY][boardX] !== 0)) {
                     return true;
+                
                 }
                 // Check to see if there allreay is a block
-                if (board[boardY][boardX] !== 0){
-                    return true;
-                }
             }
         }
     }
@@ -145,10 +143,45 @@ function update(){
 }
 
 // -------- Controls --------
-function movePiece(dx){
+function movePiece(dx){ // "dx" stands for "change in x" and is used to move either 1 column right or left
     if (!hasCollision(piece.x + dx, piece.y)){
         piece.x += dx;
-        draw();
+        draw(); // call draw here so the move is immediate instead of waiting for the next tick
+    }
+}
+
+function rotate(shape){ // returns a new shape that is the old one roteted 90 degrees clockwise
+    const rows = shape.length;
+    const cols = shape[0].length;
+
+    const rotated = []; // cols are now rows tall and rows are cols wide
+    for (let c = 0; c < cols; c++){
+        rotated.push(new Array(rows).fill(0));
+    }
+    // Moves every cell from row r and col c to row c and col row-1-r
+    for (let r = 0; r < rows; r++){
+        for (let c = 0; c < cols; c++){ 
+            rotated[c][rows - 1 - r] = shape[r][c];
+        }
+    }
+    return rotated;
+}
+/*  [0, 1, 0]        [1, 0]
+    [1, 1, 1]   -->  [1, 1]
+                     [1, 0] */
+
+function rotetePiece(){
+    const rotated = rotate(piece.shape);
+
+    const offsets = [0, -1, 1, -2, 2]; // Try to rotate, then nudge if needed
+    for (let i = 0; i < offsets.length; i++){
+        const newX = piece.x + offsets[i];
+        if (!hasCollision(newX, piece.y, rotated)){
+            piece.shape = rotated;
+            piece.x = newX;
+            draw();
+            return; // if no spot worked, don't rotate
+        }
     }
 }
 
@@ -161,6 +194,8 @@ document.addEventListener("keydown", function(event){
         movePiece(-1);
     } else if (event.key === "ArrowRight"){
         movePiece(1);
+    } else if (event.key === "ArrowUp"){
+        rotetePiece();
     } else if (event.key === "ArrowDown"){
         update(); // same as one tick. Move down or lock if blocked
     } else {
