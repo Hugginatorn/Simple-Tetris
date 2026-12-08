@@ -12,7 +12,7 @@ const ROWS = 20;
 const block_size = 30;
 
 // 0 = empty, 1 = first color, 2 = second color, ...
-const COLORS = [null, "cyan", "orange", "yellow", "lime"];
+const COLORS = [null, "cyan", "orange", "yellow", "lime", "red"];
 // "colors" array for counting the colors
 
 // -------- Board data --------
@@ -49,14 +49,31 @@ const L_BLOCK = [
     [1, 1, 1]
 ];
 
+const I_BLOCK = [
+    [1, 1, 1, 1]
+];
+
+const RL_BLOCK = [
+    [0, 0, 1],
+    [1, 1, 1]
+];
+
+const PIECES = [
+    { shape: L_BLOCK, color: 1},
+    { shape: I_BLOCK, color: 2},
+    { shape: L_BLOCK, color: 1},
+    { shape: SQUARE, color: 4},
+    { shape: RL_BLOCK, color: 5},
+]
+
 let piece = null; // The piece that is falling
 let gameInterval = null; // The timer so it can be stopped later
 
 function createPiece(){
-    const shape = L_BLOCK;
+    const shape = T_BLOCK;
     return {
         shape: shape,
-        color: 2, // = orange
+        color: 1, // = orange
         x: Math.floor((COLS - T_BLOCK[0].length) / 2), // column of hte shapes left edge
         y: 0 // rowd of the shapes top edge
     };
