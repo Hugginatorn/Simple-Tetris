@@ -12,7 +12,7 @@ const ROWS = 20;
 const block_size = 30;
 
 // 0 = empty, 1 = first color, 2 = second color, ...
-const COLORS = [null, "cyan", "orange", "yellow", "lime", "red"];
+const COLORS = [null, "orange", "cyan", "red", "purple", "yellow", "lime", "blue"];
 // "colors" array for counting the colors
 
 // -------- Board data --------
@@ -39,42 +39,60 @@ const T_BLOCK = [
     [1, 1, 1]
 ];
 
-const SQUARE = [
+const O_BLOCK = [
     [1, 1],
     [1, 1]
 ];
 
-const L_BLOCK = [
+const J_BLOCK = [
     [1, 0, 0],
     [1, 1, 1]
+];
+
+const Z_BLOCK = [
+    [1, 1, 0],
+    [0, 1, 1]
 ];
 
 const I_BLOCK = [
     [1, 1, 1, 1]
 ];
 
-const RL_BLOCK = [
+const L_BLOCK = [
     [0, 0, 1],
     [1, 1, 1]
+];
+
+const S_BLOCK = [
+    [0, 1, 1],
+    [1, 1, 0]
 ];
 
 const PIECES = [
     { shape: L_BLOCK, color: 1},
     { shape: I_BLOCK, color: 2},
-    { shape: L_BLOCK, color: 1},
-    { shape: SQUARE, color: 4},
-    { shape: RL_BLOCK, color: 5},
+    { shape: Z_BLOCK, color: 3},
+    { shape: T_BLOCK, color: 4},
+    { shape: O_BLOCK, color: 5},
+    { shape: S_BLOCK, color: 6},
+    { shape: J_BLOCK, color: 7},
 ]
 
 let piece = null; // The piece that is falling
 let gameInterval = null; // The timer so it can be stopped later
 
+// -------- SCORE --------
+let score = 0;
+const scoreElement = document.getElementById("score"); // score id from HTML
+const LINE_POINTS = [0, 100, 300, 500, 800]; // points for clearing each amount of lines
+
 function createPiece(){
-    const shape = T_BLOCK;
+    // Math.random() gives a number from 0 up to 1, multi by the lenght of list rounded down. It becomes; 0,1,2,3
+    const choice = PIECES[Math.floor(Math.random() * PIECES.length)];
     return {
-        shape: shape,
-        color: 1, // = orange
-        x: Math.floor((COLS - T_BLOCK[0].length) / 2), // column of hte shapes left edge
+        shape: choice.shape,
+        color: choice.color,
+        x: Math.floor((COLS - choice.shape[0].length) / 2), // column of hte shapes left edge
         y: 0 // rowd of the shapes top edge
     };
 }
@@ -154,12 +172,35 @@ function lockPiece(){
     }
 }
 
+// -------- Clearing lines --------
+function clearLines(){ // removes every full row, drops the above down and returns amout cleared
+    let cleared = 0;
+    for (let row = ROWS - 1; row >= 0; row--){ // start from the top and go up
+        const isFull = board[row].every(function(cell){
+            return cell !== 0; // true only if every cell in row is filled
+        });
+        if (isFull){
+            board.splice(row, 1); // removes the row from board
+            board.unshift(new Array(COLS).fill(0)); // add a new emty row at the top
+            cleared++;
+            row++; // shifts every row down
+        }
+    }
+    return cleared
+}
+
 // -------- Game loop --------
 function update(){
     if (!hasCollision(piece.x, piece.y + 1)){
         piece.y++; // free up space bellow 
     } else{
         lockPiece(); // is blocked, make it part of the board
+
+        const cleared = clearLines();
+        if (cleared > 0){
+            score += LINE_POINTS[cleared];
+            scoreElement.textContent = score; // shows new score
+        }
         piece = createPiece(); // send in a new piece from the top
     }
     draw();
@@ -200,7 +241,7 @@ function rotate(shape){ // returns a new shape that is the old one roteted 90 de
 function rotatePiece(){
     const rotated = rotate(piece.shape);
 
-    const offsets = [0, -1, 1, -2, 2]; // Try to rotate, then nudge if needed
+    const offsets = [0, -1, 1, -2, 2, -3, 3]; // Try to rotate, then nudge if needed
     for (let i = 0; i < offsets.length; i++){
         const newX = piece.x + offsets[i];
         if (!hasCollision(newX, piece.y, rotated)){
@@ -248,6 +289,8 @@ function startGame(){
         clearInterval(gameInterval); // dont run multiple timers
     }
     board = createBoard();
+    score = 0;
+    scoreElement.textContent = score; // resets score on the page
     piece = createPiece();
     draw();
     gameInterval = setInterval(update, 500); // call every 0,5 sec
